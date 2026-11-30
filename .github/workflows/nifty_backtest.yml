@@ -1,0 +1,38 @@
+name: NIFTY Backtest
+
+on:
+  workflow_dispatch:
+    inputs:
+      from_date:
+        description: 'Start date (YYYY-MM-DD)'
+        required: true
+        default: '2026-01-01'
+      to_date:
+        description: 'End date (YYYY-MM-DD) — khaali chhodo = kal tak'
+        required: false
+        default: ''
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - run: pip install openpyxl
+
+      - name: NIFTY backtest chalao
+        env:
+          UPSTOX_TOKEN: ${{ secrets.UPSTOX_TOKEN }}
+          BT_FROM: ${{ inputs.from_date }}
+          BT_TO: ${{ inputs.to_date }}
+        run: python nifty_backtest.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nifty-backtest-result
+          path: NIFTY_Backtest_*.xlsx
